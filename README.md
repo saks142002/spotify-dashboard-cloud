@@ -1,36 +1,91 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Spotify Data Pipeline Dashboard
+
+A production-grade frontend for visualizing Spotify data processed via AWS ETL pipeline (Lambda -> S3 -> Glue -> Athena).
+
+## Features
+
+- **Dashboard**: Real-time KPIs (Total Tracks, Playlists, Popular Artists).
+- **Charts**: Visualizations using Recharts (Bar, Donut, Line).
+- **Tracks**: Searchable data table of processed tracks.
+- **S3 Browser**: Browse and download raw/transformed files from S3.
+- **AWS Integration**: Built-in API layer using AWS SDK v3.
+
+## Tech Stack
+
+- **Framework**: Next.js 14 (App Router)
+- **Styling**: Tailwind CSS (Spotify Theme)
+- **Charts**: Recharts
+- **Icons**: Lucide React
+- **AWS SDK**: @aws-sdk/client-s3, @aws-sdk/client-athena, @aws-sdk/client-lambda
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Node.js 18+
+- AWS Credentials (optional for mock mode)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Installation
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Clone the repository:
+   ```bash
+   git clone <repository-url>
+   cd spotify-dashboard
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
 
-## Learn More
+3. Set up environment variables (optional):
+   Create a `.env.local` file:
+   ```env
+   AWS_REGION=us-east-2
+   AWS_ACCESS_KEY_ID=your_access_key
+   AWS_SECRET_ACCESS_KEY=your_secret_key
+   S3_BUCKET_NAME=your_bucket_name
+   ATHENA_DATABASE=spotify_analysis_db
+   ATHENA_OUTPUT_LOCATION=s3://your-bucket/athena-results/
+   ```
+   *Note: The application requires valid AWS credentials to fetch real data.*
 
-To learn more about Next.js, take a look at the following resources:
+4. Run the development server:
+   ```bash
+   npm run dev
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+5. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deployment
 
-## Deploy on Vercel
+### Vercel (Recommended)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Push your code to GitHub.
+2. Import the project into Vercel.
+3. Add environment variables in Vercel project settings.
+4. Deploy.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Netlify
+
+1. Push to GitHub.
+2. Import into Netlify.
+3. Set build command to `npm run build`.
+4. Set publish directory to `.next`.
+5. Add environment variables.
+
+## Project Structure
+
+- `app/`: Next.js App Router pages and API routes.
+- `components/`: Reusable UI components and charts.
+- `lib/`: Utility functions and AWS client configuration.
+- `hooks/`: Custom React hooks.
+
+## AWS Integration
+
+The application uses Next.js API Routes (`app/api/*`) as a backend-for-frontend layer. These routes use the AWS SDK v3 to directly query Athena and list S3 objects.
+
+- `api/stats`: Queries Athena for dashboard KPIs.
+- `api/charts`: Queries Athena for visualization data.
+- `api/tracks`: Queries Athena for album/track details.
+- `api/s3`: Lists objects directly from S3 using `ListObjectsV2Command`.
