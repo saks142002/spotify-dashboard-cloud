@@ -23,7 +23,11 @@ export default function ChartsPage() {
             try {
                 const res = await fetch("/api/charts");
                 const json = await res.json();
-                setData(json);
+                if (res.ok && !json.error) {
+                    setData(json);
+                } else {
+                    console.error("Failed to fetch chart data:", json.error || "Unknown error");
+                }
             } catch (error) {
                 console.error("Failed to fetch chart data", error);
             } finally {

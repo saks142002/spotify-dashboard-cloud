@@ -24,9 +24,15 @@ export default function TracksPage() {
             try {
                 const res = await fetch(`/api/tracks?q=${encodeURIComponent(search)}`);
                 const data = await res.json();
-                setAlbums(data);
+                if (Array.isArray(data)) {
+                    setAlbums(data);
+                } else {
+                    console.error("API returned non-array data:", data);
+                    setAlbums([]);
+                }
             } catch (error) {
                 console.error("Failed to fetch albums", error);
+                setAlbums([]);
             } finally {
                 setLoading(false);
             }

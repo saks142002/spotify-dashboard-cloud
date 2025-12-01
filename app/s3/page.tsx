@@ -19,7 +19,11 @@ export default function S3Page() {
             try {
                 const res = await fetch("/api/s3");
                 const data = await res.json();
-                setFiles(data);
+                if (res.ok && data.raw && data.transformed) {
+                    setFiles(data);
+                } else {
+                    console.error("Failed to fetch S3 files:", data.error || "Invalid response format");
+                }
             } catch (error) {
                 console.error("Failed to fetch S3 files", error);
             } finally {
