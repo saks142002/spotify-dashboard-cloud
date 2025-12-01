@@ -68,12 +68,12 @@ async function runAthenaQuery(query: string) {
         if (!QueryExecutionId) throw new Error("No QueryExecutionId returned");
 
         // Poll for completion
-        let status = QueryExecutionState.QUEUED;
+        let status: QueryExecutionState | string | undefined = QueryExecutionState.QUEUED;
         while (status === QueryExecutionState.QUEUED || status === QueryExecutionState.RUNNING) {
             await new Promise(resolve => setTimeout(resolve, 500));
             const checkCommand = new GetQueryExecutionCommand({ QueryExecutionId });
             const { QueryExecution } = await athenaClient.send(checkCommand);
-            status = QueryExecution?.Status?.State as QueryExecutionState;
+            status = QueryExecution?.Status?.State;
 
             if (status === QueryExecutionState.FAILED || status === QueryExecutionState.CANCELLED) {
                 throw new Error(`Query failed: ${QueryExecution?.Status?.StateChangeReason}`);
